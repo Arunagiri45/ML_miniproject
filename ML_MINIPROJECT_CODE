@@ -1,0 +1,48 @@
+# Email Spam Detection using Naive Bayes
+
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+
+# Load dataset
+df = pd.read_csv("spam.csv")
+
+# Input and output
+X = df["Message"]
+y = df["Label"]
+
+# Convert text into numbers
+vectorizer = CountVectorizer()
+X_vectorized = vectorizer.fit_transform(X)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X_vectorized, y, test_size=0.2, random_state=42
+)
+
+# Create model
+model = MultinomialNB()
+
+# Train model
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+
+# Accuracy
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+# Test new email
+new_email = ["Win free money now"]
+new_email_vector = vectorizer.transform(new_email)
+
+prediction = model.predict(new_email_vector)
+
+# Result
+if prediction[0] == "spam":
+    print("\nThe Email is SPAM")
+else:
+    print("\nThe Email is NOT SPAM")
